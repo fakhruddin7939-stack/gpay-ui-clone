@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121212" />
+  <title>GPay UI Clone</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Simulated Debit Notification Banner -->
+    <div id="debit-toast" class="debit-toast" role="alert" aria-live="assertive">
+      <div class="debit-toast-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8ab4f8" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <div class="debit-toast-content">
+        <div class="debit-toast-header">
+          <span class="debit-sender">Clone GPay • Bank Alert</span>
+          <span class="debit-time">now</span>
+        </div>
+        <div id="debit-toast-body" class="debit-toast-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 1: HOME ==================== -->
+    <main id="screen-home" class="screen active">
+      <!-- Top Hero / Search Banner -->
+      <header class="home-header">
+        <div class="search-row">
+          <div class="search-pill">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#e3e3e3" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Pay friends and merchants</span>
+          </div>
+          <div class="profile-avatar-sm">🐯</div>
+        </div>
+        <div class="header-art" aria-hidden="true">
+          <div class="art-sun"></div>
+          <div class="art-hill-left"></div>
+          <div class="art-hill-right"></div>
+          <div class="art-arch"></div>
+        </div>
+      </header>
+
+      <div class="home-scroll">
+        <!-- Quick Actions (Static UI) -->
+        <section class="quick-actions">
+          <div class="qa-item">
+            <div class="qa-box">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/>
+                <rect x="7" y="13" width="4" height="4"/><path d="M13 13h2v2h-2zM16 16h1v1h-1z"/>
+              </svg>
+            </div>
+            <span>Scan any<br/>QR code</span>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-box">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
+                <rect x="3" y="5" width="14" height="14" rx="2"/>
+                <path d="M8 9h5M8 12h4M9 9c1.5 0 2.5 1 2.5 2.2S10.5 13 9 13l3 3"/>
+                <path d="M19 9V4m0 0l-2 2m2-2l2 2"/>
+              </svg>
+            </div>
+            <span>Pay<br/>anyone</span>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-box">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
+                <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3l9 5H3l9-5z"/>
+              </svg>
+            </div>
+            <span>Bank<br/>transfer</span>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-box">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
+                <rect x="6" y="2" width="12" height="20" rx="2"/>
+                <path d="M12 7l-2 5h4l-2 5"/>
+              </svg>
+            </div>
+            <span>Mobile<br/>recharge</span>
+          </div>
+        </section>
+
+        <!-- Account Pills (Static UI) -->
+        <section class="account-pills">
+          <div class="acct-pill">
+            <div class="pill-icon blue-tint">🏛️</div>
+            <div>
+              <div class="pill-label">Bank balance</div>
+              <div class="pill-sub">Check</div>
+            </div>
+          </div>
+          <div class="acct-pill">
+            <div class="pill-icon green-tint">↺</div>
+            <div>
+              <div class="pill-label">Transactions</div>
+              <div class="pill-sub">See all</div>
+            </div>
+          </div>
+          <div class="acct-pill">
+            <div class="pill-icon blue-tint">🚀</div>
+            <div>
+              <div class="pill-label">UPI Lite</div>
+              <div class="pill-sub accent">Activate</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Send Money Section -->
+        <section class="section-block">
+          <h2 class="section-title">Send money</h2>
+          <div class="avatar-grid">
+            <div class="contact-item">
+              <div class="avatar-circle bg-green">H</div>
+              <span class="contact-name">HungerBox</span>
+            </div>
+
+            <!-- ONLY ACTIVE BUTTON -->
+            <button id="btn-javeriya" class="contact-item interactive" type="button">
+              <div class="avatar-circle bg-periwinkle">J</div>
+              <span class="contact-name">JAVERIYA<br/>HAJI ABD...</span>
+            </button>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-orange">H</div>
+              <span class="contact-name">Hamida</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-purple">V</div>
+              <span class="contact-name">Varsha<br/>Sachin Ch...</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-slate">A</div>
+              <span class="contact-name">AKASH<br/>LAHU MORE</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-forest">🦌</div>
+              <span class="contact-name">Amaan</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-photo">🧑🏻</div>
+              <span class="contact-name">SK<br/>SHABUDDIN</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="avatar-circle bg-more">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e3e3e3" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <span class="contact-name">More</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bills & Recharges -->
+        <section class="section-block">
+          <div class="section-header-row">
+            <h2 class="section-title">Bills &amp; recharges</h2>
+            <span class="manage-link">Manage &rsaquo;</span>
+          </div>
+          <div class="avatar-grid">
+            <div class="contact-item">
+              <span class="overdue-badge">Overdue</span>
+              <div class="brand-circle white-bg torrent-logo">
+                <span>TORRENT</span><small>POWER</small>
+              </div>
+              <span class="contact-name">Torrent<br/>Power</span>
+            </div>
+            <div class="contact-item">
+              <div class="brand-circle white-bg axis-logo">A</div>
+              <span class="contact-name">Axis Bank<br/>Credit Card</span>
+            </div>
+            <div class="contact-item">
+              <div class="brand-circle airtel-bg">airtel</div>
+              <span class="contact-name">Airtel<br/>Prepaid</span>
+            </div>
+            <div class="contact-item">
+              <div class="brand-circle white-bg lic-logo">LIC</div>
+              <span class="contact-name">Life<br/>Insurance ...</span>
+            </div>
+
+            <div class="contact-item">
+              <div class="icon-circle">📱</div>
+              <span class="contact-name">Mobile<br/>recharge</span>
+            </div>
+            <div class="contact-item">
+              <div class="icon-circle">📺</div>
+              <span class="contact-name">DTH / Cable<br/>TV</span>
+            </div>
+            <div class="contact-item">
+              <div class="icon-circle">💡</div>
+              <span class="contact-name">Electricity</span>
+            </div>
+            <div class="contact-item">
+              <div class="icon-circle">🚗</div>
+              <span class="contact-name">FASTag<br/>recharge</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Credit Cards & Loans -->
+        <section class="section-block">
+          <h2 class="section-title">Credit cards &amp; loans</h2>
+          <div class="avatar-grid">
+            <div class="contact-item">
+              <div class="icon-circle">💳</div>
+              <span class="contact-name">Flex credit<br/>card</span>
+            </div>
+            <div class="contact-item">
+              <div class="icon-circle">💰</div>
+              <span class="contact-name">Personal<br/>loan</span>
+            </div>
+            <div class="contact-item">
+              <div class="icon-circle">⏱️</div>
+              <span class="contact-name">CIBIL score</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Offers & Rewards -->
+        <section class="section-block">
+          <h2 class="section-title">Offers &amp; rewards</h2>
+          <div class="avatar-grid">
+            <div class="contact-item">
+              <div class="reward-circle gold-tint">🏆<span class="notif-dot"></span></div>
+              <span class="contact-name">Rewards</span>
+            </div>
+            <div class="contact-item">
+              <div class="reward-circle purple-tint">%</div>
+              <span class="contact-name">Offers</span>
+            </div>
+            <div class="contact-item">
+              <div class="reward-circle teal-tint">✉️</div>
+              <span class="contact-name">Referrals</span>
+            </div>
+            <div class="contact-item">
+              <div class="reward-circle amber-tint">🤝</div>
+              <span class="contact-name">Pocket<br/>money</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Promo Banner -->
+        <section class="promo-card">
+          <div class="promo-text">
+            <div>Instant loan with flat</div>
+            <strong>₹1,000 cashback</strong>
+          </div>
+          <div class="promo-graphic">🪙</div>
+        </section>
+
+        <div class="bottom-spacer"></div>
+      </div>
+
+      <!-- Floating Scan QR Button (Static) -->
+      <div class="scan-fab">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/>
+          <rect x="7" y="13" width="4" height="4"/>
+        </svg>
+        <span>Scan QR</span>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav">
+        <div class="nav-tab active">
+          <div class="nav-pill">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#c2e7ff">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+          </div>
+          <span>Home</span>
+        </div>
+        <div class="nav-tab">
+          <div class="nav-pill">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c4c7c5" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9 8h6M9 11h6M10 8c2 0 3 1 3 2.5S12 13 10 13l4 4"/>
+            </svg>
+          </div>
+          <span>Money</span>
+        </div>
+        <div class="nav-tab">
+          <div class="nav-pill">
+            <div class="nav-avatar">🐯</div>
+          </div>
+          <span>You</span>
+        </div>
+      </nav>
+    </main>
+
+    <!-- ==================== SCREEN 2: JAVERIYA CHAT / HISTORY ==================== -->
+    <section id="screen-chat" class="screen">
+      <header class="chat-header">
+        <button id="btn-back-home" class="icon-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e3e3e3" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div class="chat-avatar">J</div>
+        <div class="chat-user-meta">
+          <div class="chat-user-name">JAVERIYA HAJI ABDUL MAJEED FA...</div>
+          <div class="chat-user-upi">PhonePe • 9372298602@axl</div>
+        </div>
+        <div class="menu-wrapper">
+          <button id="btn-chat-menu" class="icon-btn" type="button" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#e3e3e3">
+              <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+            </svg>
+          </button>
+          <div id="chat-menu-dropdown" class="dropdown-menu hidden">
+            <button id="btn-reset-history" type="button">Reset Demo History</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="chat-timeline" class="chat-timeline"></div>
+
+      <footer class="chat-footer">
+        <button id="btn-open-pay" class="pay-pill-btn" type="button">Pay</button>
+      </footer>
+    </section>
+
+    <!-- ==================== SCREEN 3: ENTER AMOUNT ==================== -->
+    <section id="screen-amount" class="screen">
+      <header class="simple-header">
+        <button id="btn-back-chat" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e3e3e3" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </header>
+
+      <div class="amount-center">
+        <div class="amount-avatar">J</div>
+        <div class="amount-payee">Paying JAVERIYA HAJI ABDUL MAJEED FA...</div>
+        <div class="amount-upi">PhonePe • 9372298602@axl</div>
+
+        <div class="amount-input-wrap">
+          <span class="rupee-sign">₹</span>
+          <input id="amount-input" type="number" inputmode="numeric" placeholder="0" min="1" max="100000" />
+        </div>
+
+        <input id="note-input" class="note-pill" type="text" placeholder="Add note" maxlength="40" />
+      </div>
+
+      <div class="bank-sheet">
+        <div class="bank-row">
+          <div class="bank-badge">🏛️</div>
+          <div class="bank-details">
+            <div class="bank-title">State Bank of India •••• 4821</div>
+            <div class="bank-sub">Savings account</div>
+          </div>
+        </div>
+        <button id="btn-proceed-pin" class="primary-pay-btn" type="button" disabled>Pay ₹0</button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: SIMULATED UPI PIN ==================== -->
+    <section id="screen-pin" class="screen pin-screen">
+      <div class="pin-topbar">
+        <div>
+          <div class="pin-bank">STATE BANK OF INDIA</div>
+          <div class="pin-acc">XXXX4821</div>
+        </div>
+        <div class="upi-badge">UPI</div>
+      </div>
+
+      <div class="pin-summary">
+        <span>To: <strong>JAVERIYA HAJI ABDUL MAJEED</strong></span>
+        <span id="pin-amount-label"><strong>₹0.00</strong></span>
+      </div>
+
+      <div class="pin-body">
+        <p class="pin-label">ENTER 4-DIGIT UPI PIN</p>
+        <div class="pin-dots" id="pin-dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="pin-hint">Demo Mode: Enter any 4 digits</p>
+      </div>
+
+      <div class="pin-keypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="del" class="key-action">⌫</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="ok" class="key-submit">✓</button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: PROCESSING ==================== -->
+    <section id="screen-processing" class="screen center-screen">
+      <div class="spinner"></div>
+      <div class="proc-title">Paying JAVERIYA...</div>
+      <div id="proc-amount" class="proc-amount">₹0</div>
+    </section>
+
+    <!-- ==================== SCREEN 6: PAYMENT SUCCESS ==================== -->
+    <section id="screen-success" class="screen center-screen">
+      <div class="success-check-ring">
+        <svg viewBox="0 0 52 52" width="64" height="64">
+          <circle class="check-circle" cx="26" cy="26" r="24" fill="#1a73e8"/>
+          <path class="check-mark" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 27l7 7 15-16"/>
+        </svg>
+      </div>
+      <div id="success-amount" class="success-amount">₹0</div>
+      <div class="success-paid-to">Paid to</div>
+      <div class="success-name">JAVERIYA HAJI ABDUL MAJEED FA...</div>
+      <div class="success-upi">PhonePe • 9372298602@axl</div>
+      <div id="success-meta" class="success-meta"></div>
+      <button id="btn-done-success" class="done-pill-btn" type="button">Done</button>
+    </section>
+
+    <!-- ==================== RECEIPT DETAIL MODAL ==================== -->
+    <div id="receipt-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span>Transaction details</span>
+          <button id="btn-close-modal" class="icon-btn" type="button">✕</button>
+        </div>
+        <div id="modal-amount" class="modal-amount">₹0</div>
+        <div class="modal-status">● Completed</div>
+        <div class="modal-divider"></div>
+        <div class="modal-row"><span>To</span><span>JAVERIYA HAJI ABDUL MAJEED</span></div>
+        <div class="modal-row"><span>UPI ID</span><span>9372298602@axl</span></div>
+        <div class="modal-row"><span>From</span><span>SBI •••• 4821</span></div>
+        <div class="modal-row"><span>UPI Transaction ID</span><span id="modal-utr"></span></div>
+        <div class="modal-row"><span>Date</span><span id="modal-date"></span></div>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
