@@ -45,7 +45,7 @@ jobs:
 
           cp index.html styles.css app.js android-build/app/src/main/assets/
           [ -f manifest.json ] && cp manifest.json android-build/app/src/main/assets/
-
+          [ -f gpay-sound.mp3 ] && cp gpay-sound.mp3 android-build/app/src/main/assets/
           ICON_CREATED=false
           for candidate in icon-512.png icon-192.png icon.png icon.jpg icon.jpeg; do
             if [ -f "$candidate" ]; then
