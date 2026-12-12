@@ -24,20 +24,45 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Configure Android SDK 34
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            yes | "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
       - name: Generate Android WebView project
         run: |
           mkdir -p android-build/app/src/main/assets
           mkdir -p android-build/app/src/main/java/com/gpayclone/ui
           mkdir -p android-build/app/src/main/res/drawable
 
+          echo "sdk.dir=${ANDROID_HOME}" > android-build/local.properties
+          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" > android-build/gradle.properties
+
           cp index.html styles.css app.js android-build/app/src/main/assets/
           [ -f manifest.json ] && cp manifest.json android-build/app/src/main/assets/
 
-          if [ -f icon-512.png ]; then
-            cp icon-512.png android-build/app/src/main/res/drawable/ic_launcher.png
-          elif [ -f icon-192.png ]; then
-            cp icon-192.png android-build/app/src/main/res/drawable/ic_launcher.png
-          else
+          ICON_CREATED=false
+          for candidate in icon-512.png icon-192.png; do
+            if [ -f "$candidate" ]; then
+              if command -v convert >/dev/null 2>&1; then
+                if convert "$candidate" -resize 512x512! PNG32:android-build/app/src/main/res/drawable/ic_launcher.png 2>/dev/null; then
+                  ICON_CREATED=true
+                  break
+                fi
+              elif file "$candidate" | grep -qi "PNG image data"; then
+                cp "$candidate" android-build/app/src/main/res/drawable/ic_launcher.png
+                ICON_CREATED=true
+                break
+              fi
+            fi
+          done
+
+          if [ "$ICON_CREATED" = false ]; then
             cat << 'EOF' > android-build/app/src/main/res/drawable/ic_launcher.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp"
@@ -71,14 +96,20 @@ jobs:
           include ':app'
           EOF
 
+          cat << 'EOF' > android-build/build.gradle
+          plugins {
+              id 'com.android.application' version '8.6.1' apply false
+          }
+          EOF
+
           cat << 'EOF' > android-build/app/build.gradle
           plugins {
-              id 'com.android.application' version '8.7.3'
+              id 'com.android.application'
           }
 
           android {
               namespace 'com.gpayclone.ui'
-              compileSdk 35
+              compileSdk 34
 
               defaultConfig {
                   applicationId "com.gpayclone.ui"
@@ -178,12 +209,9 @@ jobs:
           }
           EOF
 
-      - name: Accept Android SDK licenses
-        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-
       - name: Build APK
         working-directory: android-build
-        run: gradle :app:assembleDebug
+        run: gradle :app:assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
