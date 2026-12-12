@@ -940,4 +940,128 @@ html, body {
   font-weight: 500;
   cursor: pointer;
 }
-.pin-keypad button
+.pin-keypad button:active {
+  background: #dde3ee;
+}
+.pin-keypad .key-submit {
+  background: #1d3b8b;
+  color: #fff;
+}
+
+/* ==================== PROCESSING & SUCCESS ==================== */
+.center-screen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+.spinner {
+  width: 52px;
+  height: 52px;
+  border: 4px solid #2b2d30;
+  border-top-color: var(--blue-light);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 20px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.proc-title { font-size: 16px; color: #c4c7c5; margin-bottom: 8px; }
+.proc-amount { font-size: 28px; font-weight: 500; }
+
+.success-check-ring {
+  margin-bottom: 22px;
+  animation: popIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.success-amount {
+  font-size: 40px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.success-paid-to {
+  font-size: 14px;
+  color: var(--muted);
+}
+.success-name {
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.success-upi {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.success-meta {
+  font-size: 12.5px;
+  color: #8ab4f8;
+  margin-top: 14px;
+  margin-bottom: 36px;
+}
+.done-pill-btn {
+  background: var(--blue-light);
+  color: #062e6f;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 44px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: flex-end;
+  z-index: 50;
+}
+.modal-card {
+  width: 100%;
+  background: #202124;
+  border-radius: 22px 22px 0 0;
+  padding: 20px;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.modal-amount {
+  font-size: 32px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.modal-status {
+  color: var(--green);
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+.modal-divider {
+  height: 1px;
+  background: #333539;
+  margin-bottom: 14px;
+}
+.modal-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13.5px;
+}
+.modal-row span:first-child {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
