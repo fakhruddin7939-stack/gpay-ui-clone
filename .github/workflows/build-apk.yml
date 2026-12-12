@@ -47,10 +47,10 @@ jobs:
           [ -f manifest.json ] && cp manifest.json android-build/app/src/main/assets/
 
           ICON_CREATED=false
-          for candidate in icon-512.png icon-192.png; do
+          for candidate in icon-512.png icon-192.png icon.png icon.jpg icon.jpeg; do
             if [ -f "$candidate" ]; then
               if command -v convert >/dev/null 2>&1; then
-                if convert "$candidate" -resize 512x512! PNG32:android-build/app/src/main/res/drawable/ic_launcher.png 2>/dev/null; then
+                if convert "$candidate" -resize 400x400 -background white -gravity center -extent 512x512 PNG32:android-build/app/src/main/res/drawable/ic_launcher.png 2>/dev/null; then
                   ICON_CREATED=true
                   break
                 fi
@@ -69,10 +69,11 @@ jobs:
               android:height="108dp"
               android:viewportWidth="108"
               android:viewportHeight="108">
-              <path android:fillColor="#0B57D0" android:pathData="M0,0H108V108H0Z" />
-              <path android:fillColor="#FFFFFF" android:pathData="M28,36H80V72H28Z" />
-              <path android:fillColor="#0B57D0" android:pathData="M28,44H80V50H28Z" />
-              <path android:fillColor="#6DD58C" android:pathData="M62,56H74V64H62Z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M0,0H108V108H0Z" />
+              <path android:fillColor="#4285F4" android:pathData="M56,30 L78,43 L62,72 L40,59 Z" />
+              <path android:fillColor="#34A853" android:pathData="M48,38 L70,51 L54,80 L32,67 Z" />
+              <path android:fillColor="#FBBC05" android:pathData="M34,42 L56,55 L44,76 L22,63 Z" />
+              <path android:fillColor="#EA4335" android:pathData="M46,24 L68,37 L56,58 L34,45 Z" />
           </vector>
           EOF
           fi
@@ -92,7 +93,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "GPayClone"
+          rootProject.name = "GPay"
           include ':app'
           EOF
 
@@ -115,8 +116,8 @@ jobs:
                   applicationId "com.gpayclone.ui"
                   minSdk 23
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
 
               buildTypes {
@@ -140,7 +141,7 @@ jobs:
               <application
                   android:allowBackup="true"
                   android:icon="@drawable/ic_launcher"
-                  android:label="GPay Clone"
+                  android:label="GPay"
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.Material.NoActionBar">
                   <activity
@@ -182,10 +183,14 @@ jobs:
 
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.parseColor("#121212"));
+                  webView.setClickable(true);
+                  webView.setFocusable(true);
+                  webView.setFocusableInTouchMode(true);
 
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
                   settings.setAllowFileAccess(true);
                   settings.setAllowFileAccessFromFileURLs(true);
                   settings.setAllowUniversalAccessFromFileURLs(true);
@@ -200,8 +205,15 @@ jobs:
 
               @Override
               public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
+                  if (webView != null) {
+                      webView.evaluateJavascript(
+                          "(function(){ return window.handleAndroidBack ? window.handleAndroidBack() : false; })()",
+                          value -> {
+                              if (!"true".equals(value)) {
+                                  runOnUiThread(() -> MainActivity.super.onBackPressed());
+                              }
+                          }
+                      );
                   } else {
                       super.onBackPressed();
                   }
@@ -216,5 +228,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GPay-Clone-APK
+          name: GPay-APK
           path: android-build/app/build/outputs/apk/debug/app-debug.apk
