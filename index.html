@@ -6,8 +6,6 @@
   <meta name="theme-color" content="#121212" />
   <title>GPay UI Clone</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -25,7 +23,7 @@
       </div>
       <div class="debit-toast-content">
         <div class="debit-toast-header">
-          <span class="debit-sender">Clone GPay • Bank Alert</span>
+          <span id="debit-sender" class="debit-sender">Clone GPay • ICICI Bank</span>
           <span class="debit-time">now</span>
         </div>
         <div id="debit-toast-body" class="debit-toast-body"></div>
@@ -371,13 +369,27 @@
       </div>
 
       <div class="bank-sheet">
-        <div class="bank-row">
-          <div class="bank-badge">🏛️</div>
-          <div class="bank-details">
-            <div class="bank-title">State Bank of India •••• 4821</div>
-            <div class="bank-sub">Savings account</div>
-          </div>
+        <div class="bank-sheet-label">Choose account to pay with</div>
+        <div id="bank-options" class="bank-options">
+          <button type="button" class="bank-option selected" data-bank="icici">
+            <div class="bank-badge icici-badge">i</div>
+            <div class="bank-details">
+              <div class="bank-title">ICICI Bank •••• 4821</div>
+              <div class="bank-sub">Savings account</div>
+            </div>
+            <div class="bank-radio"></div>
+          </button>
+
+          <button type="button" class="bank-option" data-bank="axis">
+            <div class="bank-badge axis-badge">A</div>
+            <div class="bank-details">
+              <div class="bank-title">Axis Bank •••• 7392</div>
+              <div class="bank-sub">Savings account</div>
+            </div>
+            <div class="bank-radio"></div>
+          </button>
         </div>
+
         <button id="btn-proceed-pin" class="primary-pay-btn" type="button" disabled>Pay ₹0</button>
       </div>
     </section>
@@ -385,9 +397,12 @@
     <!-- ==================== SCREEN 4: SIMULATED UPI PIN ==================== -->
     <section id="screen-pin" class="screen pin-screen">
       <div class="pin-topbar">
-        <div>
-          <div class="pin-bank">STATE BANK OF INDIA</div>
-          <div class="pin-acc">XXXX4821</div>
+        <div class="pin-topbar-left">
+          <button id="btn-back-pin" class="pin-back-btn" type="button" aria-label="Back">←</button>
+          <div>
+            <div id="pin-bank" class="pin-bank">ICICI BANK</div>
+            <div id="pin-acc" class="pin-acc">XXXX4821</div>
+          </div>
         </div>
         <div class="upi-badge">UPI</div>
       </div>
@@ -405,7 +420,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="pin-hint">Demo Mode: Enter any 4 digits</p>
+        <p id="pin-error" class="pin-error hidden">Incorrect UPI PIN. Please try again.</p>
       </div>
 
       <div class="pin-keypad">
@@ -457,15 +472,3 @@
         <div id="modal-amount" class="modal-amount">₹0</div>
         <div class="modal-status">● Completed</div>
         <div class="modal-divider"></div>
-        <div class="modal-row"><span>To</span><span>JAVERIYA HAJI ABDUL MAJEED</span></div>
-        <div class="modal-row"><span>UPI ID</span><span>9372298602@axl</span></div>
-        <div class="modal-row"><span>From</span><span>SBI •••• 4821</span></div>
-        <div class="modal-row"><span>UPI Transaction ID</span><span id="modal-utr"></span></div>
-        <div class="modal-row"><span>Date</span><span id="modal-date"></span></div>
-      </div>
-    </div>
-
-  </div>
-  <script src="app.js"></script>
-</body>
-</html>
