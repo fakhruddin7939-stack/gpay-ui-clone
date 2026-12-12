@@ -4,18 +4,1083 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#121212" />
-  <title>GPay UI Clone</title>
+  <title>GPay</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #121212;
+      --surface: #1e1f21;
+      --card: #28292c;
+      --border: #3c4043;
+      --text: #e3e3e3;
+      --muted: #9aa0a6;
+      --blue: #0b57d0;
+      --blue-light: #a8c7fa;
+      --green: #6dd58c;
+    }
+
+    html, body {
+      background: #000;
+      color: var(--text);
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Debit Notification Toast */
+    .debit-toast {
+      position: absolute;
+      top: -220px;
+      left: 12px;
+      right: 12px;
+      z-index: 999;
+      background: #23252a;
+      border: 1px solid #3c4043;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: top 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      pointer-events: none;
+      cursor: pointer;
+    }
+    .debit-toast.show {
+      top: 12px;
+      pointer-events: auto;
+    }
+    .debit-toast-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #17253d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .debit-toast-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .debit-toast-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .debit-sender {
+      font-weight: 600;
+      color: #e3e3e3;
+    }
+    .debit-time {
+      color: var(--muted);
+    }
+    .debit-toast-body {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: #c4c7c5;
+    }
+
+    /* Home Header */
+    .home-header {
+      position: relative;
+      background: linear-gradient(180deg, #0b1124 0%, #0e1a3a 70%, #121212 100%);
+      padding: 14px 16px 22px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .search-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .search-pill {
+      flex: 1;
+      height: 46px;
+      background: #202124;
+      border-radius: 24px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #9aa0a6;
+      font-size: 15px;
+    }
+    .profile-avatar-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f4d35e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 2px solid #fff;
+    }
+    .header-art {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .art-sun {
+      position: absolute;
+      bottom: 4px;
+      left: 36px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e2b842;
+      opacity: 0.9;
+    }
+    .art-hill-left {
+      position: absolute;
+      bottom: -18px;
+      left: -10px;
+      width: 140px;
+      height: 42px;
+      border-radius: 50%;
+      background: #146c5c;
+      opacity: 0.7;
+    }
+    .art-hill-right {
+      position: absolute;
+      bottom: -20px;
+      right: 45px;
+      width: 150px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1a535c;
+      opacity: 0.6;
+    }
+    .art-arch {
+      position: absolute;
+      bottom: 0;
+      right: 8px;
+      width: 44px;
+      height: 34px;
+      background: #224499;
+      border-radius: 6px 6px 0 0;
+      opacity: 0.75;
+    }
+
+    /* Home Scrollable Body */
+    .home-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 0;
+      scrollbar-width: none;
+    }
+    .home-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .qa-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #e3e3e3;
+    }
+    .qa-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: #0f4bb5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Account Pills */
+    .account-pills {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 22px;
+      scrollbar-width: none;
+    }
+    .account-pills::-webkit-scrollbar { display: none; }
+    .acct-pill {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 26px;
+      border: 1px solid #303134;
+      background: #171719;
+    }
+    .pill-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .blue-tint { background: #1c2942; }
+    .green-tint { background: #1b3224; color: #6dd58c; font-weight: 700; }
+    .pill-label { font-size: 12px; color: #c4c7c5; }
+    .pill-sub { font-size: 13px; font-weight: 500; color: #fff; }
+    .pill-sub.accent { color: var(--blue-light); }
+
+    /* Sections & Avatar Grids */
+    .section-block {
+      margin-bottom: 26px;
+    }
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 400;
+      margin-bottom: 16px;
+      color: #f1f3f4;
+    }
+    .section-header-row .section-title {
+      margin-bottom: 0;
+    }
+    .manage-link {
+      font-size: 14px;
+      color: var(--blue-light);
+      font-weight: 500;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 18px;
+      column-gap: 8px;
+    }
+    .contact-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+    }
+    .contact-item.interactive {
+      cursor: pointer;
+      touch-action: manipulation;
+      z-index: 5;
+    }
+    .contact-item.interactive:active .avatar-circle {
+      transform: scale(0.92);
+    }
+    .avatar-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      font-weight: 400;
+      color: #fff;
+      transition: transform 0.12s ease;
+    }
+    .bg-green { background: #2d6a22; }
+    .bg-periwinkle { background: #6d7cb8; }
+    .bg-orange { background: #ef6c00; }
+    .bg-purple { background: #7b1fa2; }
+    .bg-slate { background: #546e7a; }
+    .bg-forest { background: #1e4d3a; font-size: 28px; }
+    .bg-photo { background: #455a64; font-size: 28px; }
+    .bg-more { background: #1c1d1f; border: 1px solid #3c4043; }
+
+    .contact-name {
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #e3e3e3;
+    }
+
+    /* Bills / Brands */
+    .overdue-badge {
+      position: absolute;
+      top: -10px;
+      background: #8c2620;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 10px;
+      z-index: 2;
+    }
+    .brand-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .white-bg { background: #fff; }
+    .torrent-logo span { font-size: 9px; color: #1d3b8b; letter-spacing: 0.2px; }
+    .torrent-logo small { font-size: 8px; color: #1b8a4b; }
+    .axis-logo { color: #97144d; font-size: 28px; }
+    .airtel-bg { background: #e40000; color: #fff; font-size: 13px; text-transform: lowercase; }
+    .lic-logo { color: #1c3f94; font-size: 15px; border: 2px solid #f7c600; }
+
+    .icon-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #28292c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .reward-circle {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .gold-tint { background: #3b3019; color: #f6c445; }
+    .purple-tint { background: #352445; color: #c58af9; }
+    .teal-tint { background: #23333b; color: #78d9ec; }
+    .amber-tint { background: #3c2a15; color: #f59e0b; }
+    .notif-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue-light);
+    }
+
+    /* Promo Card */
+    .promo-card {
+      background: #1b1c1f;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .promo-text { font-size: 15px; line-height: 1.4; }
+    .promo-text strong { font-size: 18px; }
+    .promo-graphic { font-size: 36px; }
+    .bottom-spacer { height: 115px; }
+
+    /* Floating Scan QR */
+    .scan-fab {
+      position: absolute;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f52ba;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 66px;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      border-top: 1px solid #2a2b2e;
+      flex-shrink: 0;
+    }
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #c4c7c5;
+    }
+    .nav-tab.active {
+      color: #fff;
+      font-weight: 500;
+    }
+    .nav-pill {
+      width: 58px;
+      height: 30px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-tab.active .nav-pill {
+      background: #004a77;
+    }
+    .nav-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f4d35e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* Chat / Transaction Screen */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid #2b2c2f;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #6d7cb8;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .chat-user-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-user-name {
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-user-upi {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .menu-wrapper {
+      position: relative;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: 40px;
+      right: 4px;
+      background: #2b2d30;
+      border: 1px solid #3c4043;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 30;
+      min-width: 165px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .dropdown-menu button {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #e3e3e3;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .chat-timeline {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .date-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #c4c7c5;
+      font-size: 12px;
+      margin: 4px 0;
+    }
+    .date-divider::before,
+    .date-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #2a2b2e;
+    }
+
+    .tx-card {
+      align-self: flex-end;
+      width: 74%;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 18px;
+      cursor: pointer;
+    }
+    .tx-title {
+      font-size: 14.5px;
+      color: #e3e3e3;
+      margin-bottom: 8px;
+    }
+    .tx-amount {
+      font-size: 32px;
+      font-weight: 400;
+      color: #f1f3f4;
+      margin-bottom: 12px;
+    }
+    .tx-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #e3e3e3;
+    }
+    .tx-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .paid-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #0d2b16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .reward-card {
+      align-self: flex-end;
+      width: 74%;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+    .reward-head {
+      font-size: 14px;
+      color: #c4c7c5;
+      margin-bottom: 14px;
+    }
+    .reward-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .reward-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14.5px;
+    }
+    .reward-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .tile-orange { background: #f59e0b; }
+    .tile-blue { background: #1a73e8; }
+
+    .chat-footer {
+      padding: 12px 16px 18px;
+      display: flex;
+      justify-content: flex-end;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .pay-pill-btn {
+      background: var(--blue-light);
+      color: #062e6f;
+      border: none;
+      border-radius: 24px;
+      padding: 11px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Enter Amount Screen */
+    .simple-header {
+      padding: 12px 10px;
+    }
+    .amount-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 24px;
+      text-align: center;
+    }
+    .amount-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #6d7cb8;
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .amount-payee {
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .amount-upi {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      margin-bottom: 24px;
+    }
+    .amount-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+    .rupee-sign {
+      font-size: 38px;
+      color: #e3e3e3;
+    }
+    #amount-input {
+      width: 190px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 48px;
+      font-weight: 400;
+      text-align: center;
+    }
+    #amount-input::-webkit-inner-spin-button,
+    #amount-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+    .note-pill {
+      background: #28292c;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: #e3e3e3;
+      text-align: center;
+      font-size: 14px;
+      outline: none;
+      width: 180px;
+    }
+
+    .bank-sheet {
+      background: #1e1f21;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 20px 24px;
+    }
+    .bank-sheet-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .bank-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .bank-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid #303134;
+      background: #252629;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bank-option.selected {
+      border-color: var(--blue-light);
+      background: #232a36;
+    }
+    .bank-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .icici-badge {
+      background: #f37e20;
+      color: #fff;
+      font-style: italic;
+    }
+    .axis-badge {
+      background: #97144d;
+      color: #fff;
+    }
+    .bank-details { flex: 1; }
+    .bank-title { font-size: 14.5px; font-weight: 500; }
+    .bank-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bank-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #777;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .bank-option.selected .bank-radio {
+      border-color: var(--blue-light);
+    }
+    .bank-option.selected .bank-radio::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--blue-light);
+    }
+    .primary-pay-btn {
+      width: 100%;
+      background: var(--blue-light);
+      color: #062e6f;
+      border: none;
+      border-radius: 24px;
+      padding: 13px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-pay-btn:disabled {
+      background: #303134;
+      color: #777;
+      cursor: not-allowed;
+    }
+
+    /* UPI PIN Screen */
+    .pin-screen {
+      background: #f5f7fa;
+      color: #1f1f1f;
+    }
+    .pin-topbar {
+      background: #1d3b8b;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pin-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pin-back-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 2px 6px 2px 0;
+    }
+    .pin-bank { font-size: 13px; font-weight: 600; }
+    .pin-acc { font-size: 12px; opacity: 0.85; }
+    .upi-badge {
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 1px;
+      font-size: 18px;
+    }
+    .pin-summary {
+      background: #e8edf5;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .pin-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .pin-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      letter-spacing: 0.5px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 18px;
+    }
+    .pin-dots.shake {
+      animation: shake 0.35s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pin-dots .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #1d3b8b;
+    }
+    .pin-dots .dot.filled {
+      background: #1d3b8b;
+    }
+    .pin-error {
+      font-size: 13px;
+      font-weight: 500;
+      color: #c5221f;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #e5e8ee;
+      gap: 1px;
+    }
+    .pin-keypad button {
+      height: 62px;
+      border: none;
+      background: #f8f9fb;
+      color: #1d3b8b;
+      font-size: 22px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pin-keypad button:active {
+      background: #dde3ee;
+    }
+    .pin-keypad .key-submit {
+      background: #1d3b8b;
+      color: #fff;
+    }
+
+    /* Processing & Success */
+    .center-screen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border: 4px solid #2b2d30;
+      border-top-color: var(--blue-light);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .proc-title { font-size: 16px; color: #c4c7c5; margin-bottom: 8px; }
+    .proc-amount { font-size: 28px; font-weight: 500; }
+
+    .success-check-ring {
+      margin-bottom: 22px;
+      animation: popIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .success-amount {
+      font-size: 40px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .success-paid-to {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .success-name {
+      font-size: 17px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    .success-upi {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .success-meta {
+      font-size: 12.5px;
+      color: #8ab4f8;
+      margin-top: 14px;
+      margin-bottom: 36px;
+    }
+    .done-pill-btn {
+      background: var(--blue-light);
+      color: #062e6f;
+      border: none;
+      border-radius: 24px;
+      padding: 12px 44px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      background: #202124;
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .modal-amount {
+      font-size: 32px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .modal-status {
+      color: var(--green);
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .modal-divider {
+      height: 1px;
+      background: #333539;
+      margin-bottom: 14px;
+    }
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 13.5px;
+    }
+    .modal-row span:first-child {
+      color: var(--muted);
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
 
     <!-- Simulated Debit Notification Banner -->
-    <div id="debit-toast" class="debit-toast" role="alert" aria-live="assertive">
+    <div id="debit-toast" class="debit-toast" role="alert" aria-live="assertive" onclick="window.hideDebitToast()">
       <div class="debit-toast-icon">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8ab4f8" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -23,16 +1088,15 @@
       </div>
       <div class="debit-toast-content">
         <div class="debit-toast-header">
-          <span id="debit-sender" class="debit-sender">Clone GPay • ICICI Bank</span>
+          <span id="debit-sender" class="debit-sender">GPay • ICICI Bank</span>
           <span class="debit-time">now</span>
         </div>
         <div id="debit-toast-body" class="debit-toast-body"></div>
       </div>
     </div>
 
-    <!-- ==================== SCREEN 1: HOME ==================== -->
+    <!-- SCREEN 1: HOME -->
     <main id="screen-home" class="screen active">
-      <!-- Top Hero / Search Banner -->
       <header class="home-header">
         <div class="search-row">
           <div class="search-pill">
@@ -53,7 +1117,6 @@
       </header>
 
       <div class="home-scroll">
-        <!-- Quick Actions (Static UI) -->
         <section class="quick-actions">
           <div class="qa-item">
             <div class="qa-box">
@@ -65,7 +1128,6 @@
             </div>
             <span>Scan any<br/>QR code</span>
           </div>
-
           <div class="qa-item">
             <div class="qa-box">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
@@ -76,7 +1138,6 @@
             </div>
             <span>Pay<br/>anyone</span>
           </div>
-
           <div class="qa-item">
             <div class="qa-box">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
@@ -85,7 +1146,6 @@
             </div>
             <span>Bank<br/>transfer</span>
           </div>
-
           <div class="qa-item">
             <div class="qa-box">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
@@ -97,7 +1157,6 @@
           </div>
         </section>
 
-        <!-- Account Pills (Static UI) -->
         <section class="account-pills">
           <div class="acct-pill">
             <div class="pill-icon blue-tint">🏛️</div>
@@ -122,58 +1181,51 @@
           </div>
         </section>
 
-        <!-- Send Money Section -->
         <section class="section-block">
           <h2 class="section-title">Send money</h2>
           <div class="avatar-grid">
             <div class="contact-item">
-              <div class="avatar-circle bg-green">H</div>
+              <span class="avatar-circle bg-green">H</span>
               <span class="contact-name">HungerBox</span>
             </div>
 
             <!-- ONLY ACTIVE BUTTON -->
-            <button id="btn-javeriya" class="contact-item interactive" type="button">
-              <div class="avatar-circle bg-periwinkle">J</div>
+            <button id="btn-javeriya" class="contact-item interactive" type="button" onclick="window.openJaveriya()">
+              <span class="avatar-circle bg-periwinkle">J</span>
               <span class="contact-name">JAVERIYA<br/>HAJI ABD...</span>
             </button>
 
             <div class="contact-item">
-              <div class="avatar-circle bg-orange">H</div>
+              <span class="avatar-circle bg-orange">H</span>
               <span class="contact-name">Hamida</span>
             </div>
-
             <div class="contact-item">
-              <div class="avatar-circle bg-purple">V</div>
+              <span class="avatar-circle bg-purple">V</span>
               <span class="contact-name">Varsha<br/>Sachin Ch...</span>
             </div>
-
             <div class="contact-item">
-              <div class="avatar-circle bg-slate">A</div>
+              <span class="avatar-circle bg-slate">A</span>
               <span class="contact-name">AKASH<br/>LAHU MORE</span>
             </div>
-
             <div class="contact-item">
-              <div class="avatar-circle bg-forest">🦌</div>
+              <span class="avatar-circle bg-forest">🦌</span>
               <span class="contact-name">Amaan</span>
             </div>
-
             <div class="contact-item">
-              <div class="avatar-circle bg-photo">🧑🏻</div>
+              <span class="avatar-circle bg-photo">🧑🏻</span>
               <span class="contact-name">SK<br/>SHABUDDIN</span>
             </div>
-
             <div class="contact-item">
-              <div class="avatar-circle bg-more">
+              <span class="avatar-circle bg-more">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e3e3e3" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
-              </div>
+              </span>
               <span class="contact-name">More</span>
             </div>
           </div>
         </section>
 
-        <!-- Bills & Recharges -->
         <section class="section-block">
           <div class="section-header-row">
             <h2 class="section-title">Bills &amp; recharges</h2>
@@ -199,7 +1251,6 @@
               <div class="brand-circle white-bg lic-logo">LIC</div>
               <span class="contact-name">Life<br/>Insurance ...</span>
             </div>
-
             <div class="contact-item">
               <div class="icon-circle">📱</div>
               <span class="contact-name">Mobile<br/>recharge</span>
@@ -219,7 +1270,6 @@
           </div>
         </section>
 
-        <!-- Credit Cards & Loans -->
         <section class="section-block">
           <h2 class="section-title">Credit cards &amp; loans</h2>
           <div class="avatar-grid">
@@ -238,7 +1288,6 @@
           </div>
         </section>
 
-        <!-- Offers & Rewards -->
         <section class="section-block">
           <h2 class="section-title">Offers &amp; rewards</h2>
           <div class="avatar-grid">
@@ -261,7 +1310,6 @@
           </div>
         </section>
 
-        <!-- Promo Banner -->
         <section class="promo-card">
           <div class="promo-text">
             <div>Instant loan with flat</div>
@@ -273,7 +1321,6 @@
         <div class="bottom-spacer"></div>
       </div>
 
-      <!-- Floating Scan QR Button (Static) -->
       <div class="scan-fab">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
@@ -283,7 +1330,6 @@
         <span>Scan QR</span>
       </div>
 
-      <!-- Bottom Navigation Bar -->
       <nav class="bottom-nav">
         <div class="nav-tab active">
           <div class="nav-pill">
@@ -311,10 +1357,10 @@
       </nav>
     </main>
 
-    <!-- ==================== SCREEN 2: JAVERIYA CHAT / HISTORY ==================== -->
+    <!-- SCREEN 2: JAVERIYA CHAT / HISTORY -->
     <section id="screen-chat" class="screen">
       <header class="chat-header">
-        <button id="btn-back-home" class="icon-btn" type="button" aria-label="Back">
+        <button id="btn-back-home" class="icon-btn" type="button" aria-label="Back" onclick="window.goHome()">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e3e3e3" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
@@ -326,13 +1372,13 @@
           <div class="chat-user-upi">PhonePe • 9372298602@axl</div>
         </div>
         <div class="menu-wrapper">
-          <button id="btn-chat-menu" class="icon-btn" type="button" aria-label="Menu">
+          <button id="btn-chat-menu" class="icon-btn" type="button" aria-label="Menu" onclick="window.toggleChatMenu(event)">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="#e3e3e3">
               <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
             </svg>
           </button>
           <div id="chat-menu-dropdown" class="dropdown-menu hidden">
-            <button id="btn-reset-history" type="button">Reset Demo History</button>
+            <button id="btn-reset-history" type="button" onclick="window.resetHistory()">Reset Demo History</button>
           </div>
         </div>
       </header>
@@ -340,14 +1386,14 @@
       <div id="chat-timeline" class="chat-timeline"></div>
 
       <footer class="chat-footer">
-        <button id="btn-open-pay" class="pay-pill-btn" type="button">Pay</button>
+        <button id="btn-open-pay" class="pay-pill-btn" type="button" onclick="window.openAmountScreen()">Pay</button>
       </footer>
     </section>
 
-    <!-- ==================== SCREEN 3: ENTER AMOUNT ==================== -->
+    <!-- SCREEN 3: ENTER AMOUNT -->
     <section id="screen-amount" class="screen">
       <header class="simple-header">
-        <button id="btn-back-chat" class="icon-btn" type="button" aria-label="Close">
+        <button id="btn-back-chat" class="icon-btn" type="button" aria-label="Close" onclick="window.openJaveriya()">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e3e3e3" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
@@ -362,7 +1408,7 @@
 
         <div class="amount-input-wrap">
           <span class="rupee-sign">₹</span>
-          <input id="amount-input" type="number" inputmode="numeric" placeholder="0" min="1" max="100000" />
+          <input id="amount-input" type="number" inputmode="numeric" placeholder="0" min="1" max="100000" oninput="window.onAmountChange()" />
         </div>
 
         <input id="note-input" class="note-pill" type="text" placeholder="Add note" maxlength="40" />
@@ -371,34 +1417,34 @@
       <div class="bank-sheet">
         <div class="bank-sheet-label">Choose account to pay with</div>
         <div id="bank-options" class="bank-options">
-          <button type="button" class="bank-option selected" data-bank="icici">
-            <div class="bank-badge icici-badge">i</div>
-            <div class="bank-details">
-              <div class="bank-title">ICICI Bank •••• 4821</div>
-              <div class="bank-sub">Savings account</div>
-            </div>
-            <div class="bank-radio"></div>
+          <button type="button" class="bank-option selected" data-bank="icici" onclick="window.selectBank('icici', this)">
+            <span class="bank-badge icici-badge">i</span>
+            <span class="bank-details">
+              <span class="bank-title" style="display:block;">ICICI Bank •••• 4821</span>
+              <span class="bank-sub" style="display:block;">Savings account</span>
+            </span>
+            <span class="bank-radio"></span>
           </button>
 
-          <button type="button" class="bank-option" data-bank="axis">
-            <div class="bank-badge axis-badge">A</div>
-            <div class="bank-details">
-              <div class="bank-title">Axis Bank •••• 7392</div>
-              <div class="bank-sub">Savings account</div>
-            </div>
-            <div class="bank-radio"></div>
+          <button type="button" class="bank-option" data-bank="axis" onclick="window.selectBank('axis', this)">
+            <span class="bank-badge axis-badge">A</span>
+            <span class="bank-details">
+              <span class="bank-title" style="display:block;">Axis Bank •••• 7392</span>
+              <span class="bank-sub" style="display:block;">Savings account</span>
+            </span>
+            <span class="bank-radio"></span>
           </button>
         </div>
 
-        <button id="btn-proceed-pin" class="primary-pay-btn" type="button" disabled>Pay ₹0</button>
+        <button id="btn-proceed-pin" class="primary-pay-btn" type="button" disabled onclick="window.openPinScreen()">Pay ₹0</button>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 4: SIMULATED UPI PIN ==================== -->
+    <!-- SCREEN 4: SIMULATED UPI PIN -->
     <section id="screen-pin" class="screen pin-screen">
       <div class="pin-topbar">
         <div class="pin-topbar-left">
-          <button id="btn-back-pin" class="pin-back-btn" type="button" aria-label="Back">←</button>
+          <button id="btn-back-pin" class="pin-back-btn" type="button" aria-label="Back" onclick="window.showScreen('amount')">←</button>
           <div>
             <div id="pin-bank" class="pin-bank">ICICI BANK</div>
             <div id="pin-acc" class="pin-acc">XXXX4821</div>
@@ -424,34 +1470,34 @@
       </div>
 
       <div class="pin-keypad">
-        <button type="button" data-key="1">1</button>
-        <button type="button" data-key="2">2</button>
-        <button type="button" data-key="3">3</button>
-        <button type="button" data-key="4">4</button>
-        <button type="button" data-key="5">5</button>
-        <button type="button" data-key="6">6</button>
-        <button type="button" data-key="7">7</button>
-        <button type="button" data-key="8">8</button>
-        <button type="button" data-key="9">9</button>
-        <button type="button" data-key="del" class="key-action">⌫</button>
-        <button type="button" data-key="0">0</button>
-        <button type="button" data-key="ok" class="key-submit">✓</button>
+        <button type="button" onclick="window.pressPinKey('1')">1</button>
+        <button type="button" onclick="window.pressPinKey('2')">2</button>
+        <button type="button" onclick="window.pressPinKey('3')">3</button>
+        <button type="button" onclick="window.pressPinKey('4')">4</button>
+        <button type="button" onclick="window.pressPinKey('5')">5</button>
+        <button type="button" onclick="window.pressPinKey('6')">6</button>
+        <button type="button" onclick="window.pressPinKey('7')">7</button>
+        <button type="button" onclick="window.pressPinKey('8')">8</button>
+        <button type="button" onclick="window.pressPinKey('9')">9</button>
+        <button type="button" class="key-action" onclick="window.pressPinKey('del')">⌫</button>
+        <button type="button" onclick="window.pressPinKey('0')">0</button>
+        <button type="button" class="key-submit" onclick="window.pressPinKey('ok')">✓</button>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 5: PROCESSING ==================== -->
+    <!-- SCREEN 5: PROCESSING -->
     <section id="screen-processing" class="screen center-screen">
       <div class="spinner"></div>
       <div class="proc-title">Paying JAVERIYA...</div>
       <div id="proc-amount" class="proc-amount">₹0</div>
     </section>
 
-    <!-- ==================== SCREEN 6: PAYMENT SUCCESS ==================== -->
+    <!-- SCREEN 6: PAYMENT SUCCESS -->
     <section id="screen-success" class="screen center-screen">
       <div class="success-check-ring">
         <svg viewBox="0 0 52 52" width="64" height="64">
-          <circle class="check-circle" cx="26" cy="26" r="24" fill="#1a73e8"/>
-          <path class="check-mark" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 27l7 7 15-16"/>
+          <circle cx="26" cy="26" r="24" fill="#1a73e8"/>
+          <path fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 27l7 7 15-16"/>
         </svg>
       </div>
       <div id="success-amount" class="success-amount">₹0</div>
@@ -459,16 +1505,407 @@
       <div class="success-name">JAVERIYA HAJI ABDUL MAJEED FA...</div>
       <div class="success-upi">PhonePe • 9372298602@axl</div>
       <div id="success-meta" class="success-meta"></div>
-      <button id="btn-done-success" class="done-pill-btn" type="button">Done</button>
+      <button id="btn-done-success" class="done-pill-btn" type="button" onclick="window.openJaveriya()">Done</button>
     </section>
 
-    <!-- ==================== RECEIPT DETAIL MODAL ==================== -->
-    <div id="receipt-modal" class="modal-backdrop hidden">
+    <!-- RECEIPT DETAIL MODAL -->
+    <div id="receipt-modal" class="modal-backdrop hidden" onclick="if(event.target===this) window.closeReceiptModal()">
       <div class="modal-card">
         <div class="modal-head">
           <span>Transaction details</span>
-          <button id="btn-close-modal" class="icon-btn" type="button">✕</button>
+          <button id="btn-close-modal" class="icon-btn" type="button" onclick="window.closeReceiptModal()">✕</button>
         </div>
         <div id="modal-amount" class="modal-amount">₹0</div>
         <div class="modal-status">● Completed</div>
         <div class="modal-divider"></div>
+        <div class="modal-row"><span>To</span><span>JAVERIYA HAJI ABDUL MAJEED</span></div>
+        <div class="modal-row"><span>UPI ID</span><span>9372298602@axl</span></div>
+        <div class="modal-row"><span>From</span><span id="modal-from">ICICI Bank •••• 4821</span></div>
+        <div class="modal-row"><span>UPI Transaction ID</span><span id="modal-utr"></span></div>
+        <div class="modal-row"><span>Date</span><span id="modal-date"></span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'gpay_clone_javeriya_tx_v3';
+      var CORRECT_PIN = '1234';
+
+      var BANKS = {
+        icici: {
+          name: 'ICICI Bank',
+          upperName: 'ICICI BANK',
+          shortAcc: '4821',
+          display: 'ICICI Bank •••• 4821',
+          masked: 'XXXX4821'
+        },
+        axis: {
+          name: 'Axis Bank',
+          upperName: 'AXIS BANK',
+          shortAcc: '7392',
+          display: 'Axis Bank •••• 7392',
+          masked: 'XXXX7392'
+        }
+      };
+
+      var DEFAULT_TRANSACTIONS = [
+        {
+          id: 1,
+          dateGroup: '25 Sept, 10:33 am',
+          type: 'payment',
+          amount: 500,
+          paidDate: '25 Sept',
+          fullDate: '25 Sept, 10:33 am',
+          utr: '426819304512',
+          bankDisplay: BANKS.icici.display
+        },
+        {
+          id: 2,
+          dateGroup: '5 Dec, 10:26 pm',
+          type: 'payment',
+          amount: 1000,
+          paidDate: '5 Dec',
+          fullDate: '5 Dec, 10:26 pm',
+          utr: '434022189401',
+          bankDisplay: BANKS.axis.display
+        },
+        {
+          id: 3,
+          dateGroup: null,
+          type: 'rewards'
+        },
+        {
+          id: 4,
+          dateGroup: null,
+          type: 'payment',
+          amount: 500,
+          paidDate: '5 Dec',
+          fullDate: '5 Dec, 10:28 pm',
+          utr: '434022190877',
+          bankDisplay: BANKS.icici.display
+        }
+      ];
+
+      function loadTransactions() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? JSON.parse(saved) : DEFAULT_TRANSACTIONS.slice();
+        } catch (e) {
+          return DEFAULT_TRANSACTIONS.slice();
+        }
+      }
+
+      function saveTransactions(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      var transactions = loadTransactions();
+      var selectedBankKey = 'icici';
+      var pendingAmount = 0;
+      var enteredPin = '';
+      var toastTimer = null;
+
+      function formatINR(num) {
+        try {
+          return Number(num).toLocaleString('en-IN');
+        } catch (e) {
+          return String(num);
+        }
+      }
+
+      function generateUTR() {
+        var utr = '43';
+        for (var i = 0; i < 10; i++) {
+          utr += Math.floor(Math.random() * 10);
+        }
+        return utr;
+      }
+
+      function getFormattedNow() {
+        var now = new Date();
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+        var day = now.getDate();
+        var month = months[now.getMonth()];
+        var hours = now.getHours();
+        var mins = String(now.getMinutes()).padStart(2, '0');
+        var ampm = hours >= 12 ? 'pm' : 'am';
+        hours = hours % 12 || 12;
+
+        return {
+          shortDate: day + ' ' + month,
+          fullDate: day + ' ' + month + ', ' + hours + ':' + mins + ' ' + ampm,
+          smsDate: String(day).padStart(2, '0') + '-' + month + '-' + String(now.getFullYear()).slice(-2)
+        };
+      }
+
+      function showScreen(name) {
+        var ids = ['home', 'chat', 'amount', 'pin', 'processing', 'success'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById('screen-' + ids[i]);
+          if (el) el.classList.remove('active');
+        }
+        var target = document.getElementById('screen-' + name);
+        if (target) target.classList.add('active');
+      }
+
+      function openReceiptModal(tx) {
+        document.getElementById('modal-amount').textContent = '₹' + formatINR(tx.amount);
+        document.getElementById('modal-from').textContent = tx.bankDisplay || BANKS.icici.display;
+        document.getElementById('modal-utr').textContent = tx.utr;
+        document.getElementById('modal-date').textContent = tx.fullDate;
+        document.getElementById('receipt-modal').classList.remove('hidden');
+      }
+
+      function renderTimeline() {
+        var timelineEl = document.getElementById('chat-timeline');
+        if (!timelineEl) return;
+        timelineEl.innerHTML = '';
+
+        transactions.forEach(function (tx) {
+          if (tx.dateGroup) {
+            var divider = document.createElement('div');
+            divider.className = 'date-divider';
+            divider.textContent = tx.dateGroup;
+            timelineEl.appendChild(divider);
+          }
+
+          if (tx.type === 'rewards') {
+            var rewardCard = document.createElement('div');
+            rewardCard.className = 'reward-card';
+            rewardCard.innerHTML =
+              '<div class="reward-head">You earned 2 rewards</div>' +
+              '<div class="reward-row"><div class="reward-left"><div class="reward-tile tile-orange">🏪</div><span>Reward bazaar</span></div><span>&rsaquo;</span></div>' +
+              '<div class="reward-row"><div class="reward-left"><div class="reward-tile tile-blue">✨</div><span>Scratch card</span></div><span>&rsaquo;</span></div>';
+            timelineEl.appendChild(rewardCard);
+            return;
+          }
+
+          var card = document.createElement('div');
+          card.className = 'tx-card';
+          card.innerHTML =
+            '<div class="tx-title">Payment to JAVERIYA</div>' +
+            '<div class="tx-amount">₹' + formatINR(tx.amount) + '</div>' +
+            '<div class="tx-footer"><span class="tx-status"><span class="paid-check">✓</span><span>Paid • ' + tx.paidDate + '</span></span><span>&rsaquo;</span></div>';
+          card.onclick = function () { openReceiptModal(tx); };
+          timelineEl.appendChild(card);
+        });
+
+        setTimeout(function () {
+          timelineEl.scrollTop = timelineEl.scrollHeight;
+        }, 30);
+      }
+
+      function updatePinDots() {
+        var dots = document.querySelectorAll('#pin-dots .dot');
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('filled', i < enteredPin.length);
+        }
+      }
+
+      function playSuccessChime() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          var ctx = new AudioCtx();
+          var notes = [587.33, 880];
+          notes.forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.12 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.26);
+          });
+        } catch (e) {}
+      }
+
+      function showDebitNotification(amount, smsDate, utr, bank) {
+        var toast = document.getElementById('debit-toast');
+        document.getElementById('debit-sender').textContent = 'GPay • ' + bank.name;
+        document.getElementById('debit-toast-body').textContent =
+          bank.name + ' A/c XX' + bank.shortAcc + ' debited by Rs.' + formatINR(amount) + '.00 on ' + smsDate + ' transfer to JAVERIYA HAJI ABDUL MAJEED. UPI Ref No ' + utr + '.';
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 6000);
+      }
+
+      function completePayment() {
+        var nowInfo = getFormattedNow();
+        var utr = generateUTR();
+        var bank = BANKS[selectedBankKey] || BANKS.icici;
+
+        transactions.push({
+          id: Date.now(),
+          dateGroup: nowInfo.fullDate,
+          type: 'payment',
+          amount: pendingAmount,
+          paidDate: nowInfo.shortDate,
+          fullDate: nowInfo.fullDate,
+          utr: utr,
+          bankDisplay: bank.display
+        });
+        saveTransactions(transactions);
+
+        document.getElementById('success-amount').textContent = '₹' + formatINR(pendingAmount);
+        document.getElementById('success-meta').textContent = bank.name + ' • ' + nowInfo.fullDate + ' • UTR ' + utr;
+
+        showScreen('success');
+        playSuccessChime();
+
+        setTimeout(function () {
+          showDebitNotification(pendingAmount, nowInfo.smsDate, utr, bank);
+        }, 500);
+      }
+
+      // Global handlers bound directly to buttons
+      window.showScreen = showScreen;
+
+      window.openJaveriya = function () {
+        document.getElementById('chat-menu-dropdown').classList.add('hidden');
+        renderTimeline();
+        showScreen('chat');
+      };
+
+      window.goHome = function () {
+        document.getElementById('chat-menu-dropdown').classList.add('hidden');
+        showScreen('home');
+      };
+
+      window.toggleChatMenu = function (e) {
+        if (e) e.stopPropagation();
+        document.getElementById('chat-menu-dropdown').classList.toggle('hidden');
+      };
+
+      window.resetHistory = function () {
+        transactions = DEFAULT_TRANSACTIONS.slice();
+        saveTransactions(transactions);
+        renderTimeline();
+        document.getElementById('chat-menu-dropdown').classList.add('hidden');
+      };
+
+      window.openAmountScreen = function () {
+        var amt = document.getElementById('amount-input');
+        var note = document.getElementById('note-input');
+        var btn = document.getElementById('btn-proceed-pin');
+        amt.value = '';
+        note.value = '';
+        pendingAmount = 0;
+        btn.disabled = true;
+        btn.textContent = 'Pay ₹0';
+        showScreen('amount');
+        setTimeout(function () { amt.focus(); }, 100);
+      };
+
+      window.onAmountChange = function () {
+        var val = parseInt(document.getElementById('amount-input').value, 10);
+        var btn = document.getElementById('btn-proceed-pin');
+        if (!isNaN(val) && val > 0) {
+          pendingAmount = Math.min(val, 100000);
+          btn.disabled = false;
+          btn.textContent = 'Pay ₹' + formatINR(pendingAmount);
+        } else {
+          pendingAmount = 0;
+          btn.disabled = true;
+          btn.textContent = 'Pay ₹0';
+        }
+      };
+
+      window.selectBank = function (bankKey, btnEl) {
+        selectedBankKey = bankKey;
+        var all = document.querySelectorAll('#bank-options .bank-option');
+        for (var i = 0; i < all.length; i++) {
+          all[i].classList.remove('selected');
+        }
+        if (btnEl) btnEl.classList.add('selected');
+      };
+
+      window.openPinScreen = function () {
+        if (pendingAmount <= 0) return;
+        var bank = BANKS[selectedBankKey] || BANKS.icici;
+        enteredPin = '';
+        updatePinDots();
+        document.getElementById('pin-error').classList.add('hidden');
+        document.getElementById('pin-bank').textContent = bank.upperName;
+        document.getElementById('pin-acc').textContent = bank.masked;
+        document.getElementById('pin-amount-label').innerHTML = '<strong>₹' + formatINR(pendingAmount) + '.00</strong>';
+        showScreen('pin');
+      };
+
+      window.pressPinKey = function (key) {
+        var errEl = document.getElementById('pin-error');
+        var dotsBox = document.getElementById('pin-dots');
+
+        if (key === 'del') {
+          enteredPin = enteredPin.slice(0, -1);
+          updatePinDots();
+          return;
+        }
+        if (key === 'ok') {
+          if (enteredPin.length < 4) return;
+          if (enteredPin !== CORRECT_PIN) {
+            errEl.classList.remove('hidden');
+            dotsBox.classList.remove('shake');
+            void dotsBox.offsetWidth;
+            dotsBox.classList.add('shake');
+            enteredPin = '';
+            updatePinDots();
+            return;
+          }
+          document.getElementById('proc-amount').textContent = '₹' + formatINR(pendingAmount);
+          showScreen('processing');
+          setTimeout(completePayment, 1200);
+          return;
+        }
+        if (enteredPin.length < 4) {
+          errEl.classList.add('hidden');
+          enteredPin += key;
+          updatePinDots();
+        }
+      };
+
+      window.hideDebitToast = function () {
+        document.getElementById('debit-toast').classList.remove('show');
+      };
+
+      window.closeReceiptModal = function () {
+        document.getElementById('receipt-modal').classList.add('hidden');
+      };
+
+      window.handleAndroidBack = function () {
+        var modal = document.getElementById('receipt-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          modal.classList.add('hidden');
+          return true;
+        }
+        if (document.getElementById('screen-pin').classList.contains('active')) {
+          showScreen('amount');
+          return true;
+        }
+        if (document.getElementById('screen-amount').classList.contains('active')) {
+          showScreen('chat');
+          return true;
+        }
+        if (document.getElementById('screen-success').classList.contains('active')) {
+          window.openJaveriya();
+          return true;
+        }
+        if (document.getElementById('screen-chat').classList.contains('active')) {
+          window.goHome();
+          return true;
+        }
+        return false;
+      };
+    })();
+  </script>
+</body>
+</html>
