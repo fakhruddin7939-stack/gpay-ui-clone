@@ -541,7 +541,7 @@
       border-radius: 10px;
       overflow: hidden;
       z-index: 30;
-      min-width: 165px;
+      min-width: 195px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
     .dropdown-menu button {
@@ -553,6 +553,16 @@
       text-align: left;
       font-size: 13.5px;
       cursor: pointer;
+      display: block;
+    }
+    .dropdown-menu button + button {
+      border-top: 1px solid #3c4043;
+    }
+    .dropdown-bal-tag {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .chat-timeline {
@@ -869,7 +879,7 @@
     .proc-title { font-size: 16px; color: #c4c7c5; margin-bottom: 8px; }
     .proc-amount { font-size: 28px; font-weight: 500; }
 
-    /* ==================== GPAY PAYMENT CONFIRMATION SCREEN ==================== */
+    /* GPay Payment Confirmation Screen */
     .gpay-confirm-screen {
       background: #131314;
       justify-content: space-between;
@@ -877,7 +887,6 @@
       padding: 24px 24px 22px;
       text-align: center;
     }
-
     .confirm-main {
       flex: 1;
       display: flex;
@@ -886,8 +895,6 @@
       justify-content: center;
       width: 100%;
     }
-
-    /* Animated Blue Checkmark + Ripples + Sparkles */
     .gpay-badge-stage {
       position: relative;
       width: 150px;
@@ -916,7 +923,6 @@
       100% { transform: scale(1.75); opacity: 0; }
     }
 
-    /* Four-color Google sparkle dots */
     .spark {
       position: absolute;
       width: 8px;
@@ -996,7 +1002,6 @@
       to { stroke-dashoffset: 0; }
     }
 
-    /* Confirmation Typography */
     .confirm-amount {
       font-size: 42px;
       font-weight: 400;
@@ -1024,11 +1029,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .confirm-paid-to {
-      font-size: 14px;
-      color: #c4c7c5;
-      margin-bottom: 4px;
-    }
+    .confirm-paid-to { font-size: 14px; color: #c4c7c5; margin-bottom: 4px; }
     .confirm-name {
       font-size: 18px;
       font-weight: 500;
@@ -1057,16 +1058,8 @@
       font-weight: 700;
       flex-shrink: 0;
     }
-    .confirm-upi {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
-    .confirm-timestamp {
-      font-size: 13.5px;
-      color: #e3e3e3;
-      margin-bottom: 6px;
-    }
+    .confirm-upi { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .confirm-timestamp { font-size: 13.5px; color: #e3e3e3; margin-bottom: 6px; }
     .confirm-bank-chip {
       font-size: 12.5px;
       color: var(--muted);
@@ -1076,7 +1069,6 @@
       border-radius: 16px;
     }
 
-    /* Bottom Buttons + Powered by UPI */
     .confirm-bottom {
       width: 100%;
       display: flex;
@@ -1106,9 +1098,7 @@
       font-weight: 500;
       cursor: pointer;
     }
-    .share-pill-btn:active {
-      background: rgba(168, 199, 250, 0.1);
-    }
+    .share-pill-btn:active { background: rgba(168, 199, 250, 0.1); }
     .done-pill-btn {
       background: var(--blue-light);
       color: #062e6f;
@@ -1119,9 +1109,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .done-pill-btn:active {
-      opacity: 0.9;
-    }
+    .done-pill-btn:active { opacity: 0.9; }
     .powered-by-upi {
       display: flex;
       flex-direction: column;
@@ -1129,11 +1117,7 @@
       gap: 2px;
       opacity: 0.65;
     }
-    .powered-by-label {
-      font-size: 9px;
-      letter-spacing: 1.4px;
-      color: #9aa0a6;
-    }
+    .powered-by-label { font-size: 9px; letter-spacing: 1.4px; color: #9aa0a6; }
     .powered-by-logo {
       font-size: 16px;
       font-weight: 800;
@@ -1142,7 +1126,7 @@
       color: #e3e3e3;
     }
 
-    /* Receipt Modal */
+    /* Modals */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -1175,6 +1159,17 @@
       font-size: 13.5px;
     }
     .modal-row span:first-child { color: var(--muted); }
+    .balance-input {
+      width: 100%;
+      background: #2b2d30;
+      border: 1px solid #3c4043;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 18px;
+      outline: none;
+      margin-bottom: 14px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1482,6 +1477,10 @@
             </svg>
           </button>
           <div id="chat-menu-dropdown" class="dropdown-menu hidden">
+            <button type="button" onclick="window.openBalanceModal()">
+              Set DCB Balance
+              <span id="menu-current-bal" class="dropdown-bal-tag">INR 86597.75</span>
+            </button>
             <button id="btn-reset-history" type="button" onclick="window.resetHistory()">Reset Demo History</button>
           </div>
         </div>
@@ -1512,7 +1511,7 @@
 
         <div class="amount-input-wrap">
           <span class="rupee-sign">₹</span>
-          <input id="amount-input" type="number" inputmode="numeric" placeholder="0" min="1" max="100000" oninput="window.onAmountChange()" />
+          <input id="amount-input" type="number" inputmode="decimal" step="0.01" placeholder="0" min="1" max="100000" oninput="window.onAmountChange()" />
         </div>
 
         <input id="note-input" class="note-pill" type="text" placeholder="Add note" maxlength="40" />
@@ -1670,12 +1669,27 @@
       </div>
     </div>
 
+    <!-- SET DCB BALANCE MODAL -->
+    <div id="balance-modal" class="modal-backdrop hidden" onclick="if(event.target===this) window.closeBalanceModal()">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span>Set DCB Available Balance</span>
+          <button class="icon-btn" type="button" onclick="window.closeBalanceModal()">✕</button>
+        </div>
+        <input id="balance-input" class="balance-input" type="number" inputmode="decimal" step="0.01" placeholder="86597.75" />
+        <button class="primary-pay-btn" type="button" onclick="window.saveCustomBalance()">Save Balance</button>
+      </div>
+    </div>
+
   </div>
 
   <script>
     (function () {
-      var STORAGE_KEY = 'gpay_clone_javeriya_tx_v3';
+      var STORAGE_KEY = 'gpay_clone_javeriya_tx_v5';
+      var BALANCE_KEY = 'gpay_clone_dcb_bal_v2';
       var CORRECT_PIN = '1234';
+      var STARTING_BALANCE = 86597.75; // Starting DCB Bank a/c 6713 balance
+      var RECIPIENT_PHONE = '+919372298602';
 
       var BANKS = {
         icici: {
@@ -1702,7 +1716,7 @@
           amount: 500,
           paidDate: '25 Sept',
           fullDate: '25 Sept, 10:33 am',
-          utr: '426819304512',
+          utr: '626819304512',
           bankDisplay: BANKS.icici.display
         },
         {
@@ -1712,7 +1726,7 @@
           amount: 1000,
           paidDate: '5 Dec',
           fullDate: '5 Dec, 10:26 pm',
-          utr: '434022189401',
+          utr: '633922189401',
           bankDisplay: BANKS.axis.display
         },
         {
@@ -1727,10 +1741,20 @@
           amount: 500,
           paidDate: '5 Dec',
           fullDate: '5 Dec, 10:28 pm',
-          utr: '434022190877',
+          utr: '633922190877',
           bankDisplay: BANKS.icici.display
         }
       ];
+
+      function padZero(num, len) {
+        var s = String(num);
+        while (s.length < len) s = '0' + s;
+        return s;
+      }
+
+      function roundMoney(val) {
+        return Math.round(Number(val) * 100) / 100;
+      }
 
       function loadTransactions() {
         try {
@@ -1747,13 +1771,36 @@
         } catch (e) {}
       }
 
+      function loadBalance() {
+        try {
+          var saved = localStorage.getItem(BALANCE_KEY);
+          var parsed = saved !== null ? parseFloat(saved) : NaN;
+          return !isNaN(parsed) && parsed >= 0 ? roundMoney(parsed) : STARTING_BALANCE;
+        } catch (e) {
+          return STARTING_BALANCE;
+        }
+      }
+
+      function saveBalance(val) {
+        try {
+          localStorage.setItem(BALANCE_KEY, roundMoney(val).toFixed(2));
+        } catch (e) {}
+      }
+
+      // In-memory state guarantees cumulative addition even if WebView blocks localStorage
       var transactions = loadTransactions();
+      var currentBalance = loadBalance();
       var selectedBankKey = 'icici';
       var pendingAmount = 0;
       var enteredPin = '';
       var toastTimer = null;
       var miniToastTimer = null;
       var sharedAudioCtx = null;
+
+      function updateMenuBalanceLabel() {
+        var el = document.getElementById('menu-current-bal');
+        if (el) el.textContent = 'INR ' + currentBalance.toFixed(2);
+      }
 
       function unlockAudio() {
         try {
@@ -1768,7 +1815,6 @@
         } catch (e) {}
       }
 
-      // Synthesized GPay-style ascending bright bell chime
       function playSynthesizedGPayChime() {
         try {
           unlockAudio();
@@ -1815,14 +1861,12 @@
             oscSparkle.stop(startTime + duration + 0.03);
           }
 
-          // Classic bright ascending two-step GPay chime (F#5 -> B5 + soft D#6 shimmer)
           triggerBell(739.99, t, 0.34, 0.28);
           triggerBell(987.77, t + 0.115, 0.78, 0.34);
           triggerBell(1479.98, t + 0.125, 0.55, 0.11);
         } catch (e) {}
       }
 
-      // Plays uploaded gpay-sound.mp3 if present; falls back to synthesized GPay chime
       function playGPayConfirmationSound() {
         try {
           var audio = new Audio('./gpay-sound.mp3');
@@ -1839,31 +1883,45 @@
       }
 
       function formatINR(num) {
+        var n = roundMoney(num);
+        var hasDecimals = Math.abs(n - Math.floor(n)) > 0.001;
         try {
-          return Number(num).toLocaleString('en-IN');
+          return n.toLocaleString('en-IN', {
+            minimumFractionDigits: hasDecimals ? 2 : 0,
+            maximumFractionDigits: 2
+          });
         } catch (e) {
-          return String(num);
+          return hasDecimals ? n.toFixed(2) : String(Math.floor(n));
         }
       }
 
+      // Real NPCI YDDD + 8-digit UPI Reference Number
       function generateUTR() {
-        var utr = '43';
-        for (var i = 0; i < 10; i++) {
-          utr += Math.floor(Math.random() * 10);
+        var now = new Date();
+        var dayOfYear = Math.floor(
+          (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
+            Date.UTC(now.getFullYear(), 0, 0)) / 86400000
+        );
+        var prefix = String(now.getFullYear()).slice(-1) + padZero(dayOfYear, 3);
+        var suffix = '';
+        for (var i = 0; i < 8; i++) {
+          suffix += Math.floor(Math.random() * 10);
         }
-        return utr;
+        return prefix + suffix;
       }
 
       function getFormattedNow() {
         var now = new Date();
         var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+        var monthsSms = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         var monthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         var day = now.getDate();
         var monthShort = monthsShort[now.getMonth()];
+        var monthSms = monthsSms[now.getMonth()];
         var monthFull = monthsFull[now.getMonth()];
         var year = now.getFullYear();
         var hours = now.getHours();
-        var mins = String(now.getMinutes()).padStart(2, '0');
+        var mins = padZero(now.getMinutes(), 2);
         var ampm = hours >= 12 ? 'pm' : 'am';
         hours = hours % 12 || 12;
 
@@ -1871,7 +1929,7 @@
           shortDate: day + ' ' + monthShort,
           fullDate: day + ' ' + monthShort + ', ' + hours + ':' + mins + ' ' + ampm,
           confirmDate: day + ' ' + monthFull + ' ' + year + ', ' + hours + ':' + mins + ' ' + ampm,
-          smsDate: String(day).padStart(2, '0') + '-' + monthShort + '-' + String(year).slice(-2)
+          smsDate: padZero(day, 2) + '-' + monthSms + '-' + String(year).slice(-2)
         };
       }
 
@@ -1892,7 +1950,7 @@
         clearTimeout(miniToastTimer);
         miniToastTimer = setTimeout(function () {
           el.classList.remove('show');
-        }, 2200);
+        }, 2500);
       }
 
       function openReceiptModal(tx) {
@@ -1953,7 +2011,7 @@
         var toast = document.getElementById('debit-toast');
         document.getElementById('debit-sender').textContent = 'GPay • ' + bank.name;
         document.getElementById('debit-toast-body').textContent =
-          bank.name + ' A/c XX' + bank.shortAcc + ' debited by Rs.' + formatINR(amount) + '.00 on ' + smsDate + ' transfer to JAVERIYA HAJI ABDUL MAJEED. UPI Ref No ' + utr + '.';
+          bank.name + ' A/c XX' + bank.shortAcc + ' debited by Rs.' + Number(amount).toFixed(2) + ' on ' + smsDate + ' transfer to JAVERIYA HAJI ABDUL MAJEED. UPI Ref No ' + utr + '.';
         toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
@@ -1975,12 +2033,13 @@
         var nowInfo = getFormattedNow();
         var utr = generateUTR();
         var bank = BANKS[selectedBankKey] || BANKS.icici;
+        var paidAmount = roundMoney(pendingAmount);
 
         transactions.push({
           id: Date.now(),
           dateGroup: nowInfo.fullDate,
           type: 'payment',
-          amount: pendingAmount,
+          amount: paidAmount,
           paidDate: nowInfo.shortDate,
           fullDate: nowInfo.fullDate,
           utr: utr,
@@ -1988,7 +2047,12 @@
         });
         saveTransactions(transactions);
 
-        document.getElementById('success-amount').textContent = '₹' + formatINR(pendingAmount);
+        // Increase cumulative DCB available balance accordingly
+        currentBalance = roundMoney(currentBalance + paidAmount);
+        saveBalance(currentBalance);
+        updateMenuBalanceLabel();
+
+        document.getElementById('success-amount').textContent = '₹' + formatINR(paidAmount);
         document.getElementById('success-timestamp').textContent = nowInfo.confirmDate;
         document.getElementById('success-bank-chip').textContent = bank.display + ' • UTR ' + utr;
 
@@ -1996,8 +2060,30 @@
         triggerConfirmAnimations();
         playGPayConfirmationSound();
 
+        // Exact DCB Bank SMS format with dynamically increased available balance
+        var smsAmount = paidAmount.toFixed(2);
+        var smsBalance = currentBalance.toFixed(2);
+
+        var creditSmsText =
+          'INR ' +
+          smsAmount +
+          ' credited to your DCB Bank a/c 6713 from UPI ID ziyauddin7939-3@okicici. UPI ref. ' +
+          utr +
+          '. Available balance INR ' +
+          smsBalance +
+          '.';
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.sendCreditSms === 'function') {
+          var smsStatus = window.AndroidBridge.sendCreditSms(RECIPIENT_PHONE, creditSmsText);
+          if (smsStatus === 'PERMISSION_REQUIRED') {
+            showMiniToast('Enable SMS permission in App Info');
+          } else if (smsStatus && smsStatus.indexOf('ERROR:') === 0) {
+            showMiniToast('SMS failed: ' + smsStatus.replace('ERROR:', ''));
+          }
+        }
+
         setTimeout(function () {
-          showDebitNotification(pendingAmount, nowInfo.smsDate, utr, bank);
+          showDebitNotification(paidAmount, nowInfo.smsDate, utr, bank);
         }, 700);
       }
 
@@ -2006,6 +2092,7 @@
 
       window.openJaveriya = function () {
         document.getElementById('chat-menu-dropdown').classList.add('hidden');
+        updateMenuBalanceLabel();
         renderTimeline();
         showScreen('chat');
       };
@@ -2017,14 +2104,44 @@
 
       window.toggleChatMenu = function (e) {
         if (e) e.stopPropagation();
+        updateMenuBalanceLabel();
         document.getElementById('chat-menu-dropdown').classList.toggle('hidden');
+      };
+
+      window.openBalanceModal = function () {
+        document.getElementById('chat-menu-dropdown').classList.add('hidden');
+        var input = document.getElementById('balance-input');
+        input.value = currentBalance.toFixed(2);
+        document.getElementById('balance-modal').classList.remove('hidden');
+        setTimeout(function () { input.focus(); }, 100);
+      };
+
+      window.closeBalanceModal = function () {
+        document.getElementById('balance-modal').classList.add('hidden');
+      };
+
+      window.saveCustomBalance = function () {
+        var val = parseFloat(document.getElementById('balance-input').value);
+        if (isNaN(val) || val < 0) {
+          showMiniToast('Enter a valid balance');
+          return;
+        }
+        currentBalance = roundMoney(val);
+        saveBalance(currentBalance);
+        updateMenuBalanceLabel();
+        window.closeBalanceModal();
+        showMiniToast('DCB balance set to INR ' + currentBalance.toFixed(2));
       };
 
       window.resetHistory = function () {
         transactions = DEFAULT_TRANSACTIONS.slice();
         saveTransactions(transactions);
+        currentBalance = STARTING_BALANCE;
+        saveBalance(currentBalance);
+        updateMenuBalanceLabel();
         renderTimeline();
         document.getElementById('chat-menu-dropdown').classList.add('hidden');
+        showMiniToast('History & balance reset');
       };
 
       window.openAmountScreen = function () {
@@ -2041,10 +2158,10 @@
       };
 
       window.onAmountChange = function () {
-        var val = parseInt(document.getElementById('amount-input').value, 10);
+        var val = parseFloat(document.getElementById('amount-input').value);
         var btn = document.getElementById('btn-proceed-pin');
         if (!isNaN(val) && val > 0) {
-          pendingAmount = Math.min(val, 100000);
+          pendingAmount = roundMoney(Math.min(val, 100000));
           btn.disabled = false;
           btn.textContent = 'Pay ₹' + formatINR(pendingAmount);
         } else {
@@ -2072,7 +2189,7 @@
         document.getElementById('pin-error').classList.add('hidden');
         document.getElementById('pin-bank').textContent = bank.upperName;
         document.getElementById('pin-acc').textContent = bank.masked;
-        document.getElementById('pin-amount-label').innerHTML = '<strong>₹' + formatINR(pendingAmount) + '.00</strong>';
+        document.getElementById('pin-amount-label').innerHTML = '<strong>₹' + pendingAmount.toFixed(2) + '</strong>';
         showScreen('pin');
       };
 
@@ -2127,6 +2244,11 @@
       };
 
       window.handleAndroidBack = function () {
+        var balModal = document.getElementById('balance-modal');
+        if (balModal && !balModal.classList.contains('hidden')) {
+          balModal.classList.add('hidden');
+          return true;
+        }
         var modal = document.getElementById('receipt-modal');
         if (modal && !modal.classList.contains('hidden')) {
           modal.classList.add('hidden');
@@ -2150,6 +2272,8 @@
         }
         return false;
       };
+
+      updateMenuBalanceLabel();
     })();
   </script>
 </body>
