@@ -45,7 +45,13 @@ jobs:
 
           cp index.html styles.css app.js android-build/app/src/main/assets/
           [ -f manifest.json ] && cp manifest.json android-build/app/src/main/assets/
-          [ -f gpay-sound.mp3 ] && cp gpay-sound.mp3 android-build/app/src/main/assets/
+
+          if [ -f gpay-sound.mp3 ]; then
+            cp gpay-sound.mp3 android-build/app/src/main/assets/gpay-sound.mp3
+          elif [ -f gpay-sound.mp3.mp3 ]; then
+            cp gpay-sound.mp3.mp3 android-build/app/src/main/assets/gpay-sound.mp3
+          fi
+
           ICON_CREATED=false
           for candidate in icon-512.png icon-192.png icon.png icon.jpg icon.jpeg; do
             if [ -f "$candidate" ]; then
@@ -116,8 +122,8 @@ jobs:
                   applicationId "com.gpayclone.ui"
                   minSdk 23
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
 
               buildTypes {
@@ -136,7 +142,9 @@ jobs:
           cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-feature android:name="android.hardware.telephony" android:required="false" />
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SEND_SMS" />
 
               <application
                   android:allowBackup="true"
@@ -161,16 +169,23 @@ jobs:
           cat << 'EOF' > android-build/app/src/main/java/com/gpayclone/ui/MainActivity.java
           package com.gpayclone.ui;
 
+          import android.Manifest;
           import android.app.Activity;
+          import android.content.pm.PackageManager;
           import android.graphics.Color;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.telephony.SmsManager;
           import android.view.Window;
+          import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import java.util.ArrayList;
 
           public class MainActivity extends Activity {
+              private static final int SMS_PERMISSION_CODE = 101;
               private WebView webView;
 
               @Override
@@ -180,6 +195,12 @@ jobs:
                   Window window = getWindow();
                   window.setStatusBarColor(Color.parseColor("#121212"));
                   window.setNavigationBarColor(Color.parseColor("#121212"));
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                          requestPermissions(new String[]{Manifest.permission.SEND_SMS}, SMS_PERMISSION_CODE);
+                      }
+                  }
 
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.parseColor("#121212"));
@@ -196,11 +217,42 @@ jobs:
                   settings.setAllowUniversalAccessFromFileURLs(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient());
 
                   setContentView(webView);
                   webView.loadUrl("file:///android_asset/index.html");
+              }
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public String sendCreditSms(String phoneNumber, String message) {
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                              checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                              runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.SEND_SMS}, SMS_PERMISSION_CODE));
+                              return "PERMISSION_REQUIRED";
+                          }
+
+                          SmsManager smsManager;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              smsManager = getSystemService(SmsManager.class);
+                          } else {
+                              smsManager = SmsManager.getDefault();
+                          }
+
+                          if (smsManager == null) {
+                              return "ERROR:NO_SMS_MANAGER";
+                          }
+
+                          ArrayList<String> parts = smsManager.divideMessage(message);
+                          smsManager.sendMultipartTextMessage(phoneNumber, null, parts, null, null);
+                          return "SENT";
+                      } catch (Exception e) {
+                          return "ERROR:" + e.getMessage();
+                      }
+                  }
               }
 
               @Override
